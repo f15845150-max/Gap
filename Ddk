@@ -1,0 +1,61 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Create app files
+        run: |
+          mkdir -p www
+          cat > package.json <<'APPEOF'
+          {
+            "name": "dhamma-bot",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "^6.1.2",
+              "@capacitor/core": "^6.1.2"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.1.2"
+            }
+          }
+          APPEOF
+          cat > capacitor.config.json <<'APPEOF'
+          {
+            "appId": "com.example.dhammabot",
+            "appName": "Dhamma Bot",
+            "webDir": "www",
+            "server": { "androidScheme": "https" },
+            "plugins": { "CapacitorHttp": { "enabled": true } }
+          }
+          APPEOF
+          cat > www/index.html <<'APPEOF'
+          <!DOCTYPE html>
+          <html lang="th">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+          <title>Dhamma Bot</title>
+          <style>
+          :root{--bg:#faf7f0;--card:#fff;--tx:#2a2520;--mut:#7a7066;--ac:#b8741a;--bd:#e4dccd}
+          @media (prefers-color-scheme:dark){:root{--bg:#1c1915;--card:#27231e;--tx:#f0e9dc;--mut:#a59b8d;--ac:#e0a04a;--bd:#3b352d}}
+          *{box-sizing:border-box}
+          body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,sans-serif;
+          padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+          main{max-width:640px;margin:0 auto;padding:16px}
+          h1{font-size:20px;margin:4px 0 12px}
+          .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+          label,summary{font-size:14px;color:var(--mut)}
+          summary{cursor:pointer;color:var(--tx);font-weight:600}
+          
